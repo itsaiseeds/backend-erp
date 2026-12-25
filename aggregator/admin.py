@@ -58,6 +58,8 @@ from .models import (
     ProductPackaging,
     PushDevice,
     RawMaterialWaste,
+    ReturnOrder,
+    ReturnOrderItem,
     Stage,
     State,
     Status,
@@ -774,6 +776,71 @@ class OrderItemAdmin(ViewOnlyAdminMixin, SoftDeleteModelAdmin):
     search_fields = ("order__client__company_name", "product_packaging__product__name")
     autocomplete_fields = ("order", "product_packaging")
     list_select_related = ("order", "product_packaging__product")
+
+
+class ReturnOrderItemInline(CreatedByStampInlineMixin, admin.TabularInline):
+    """A return's lines, maintained through the return-order operations."""
+
+    model = ReturnOrderItem
+    extra = 0
+    autocomplete_fields = ("product",)
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ReturnOrder)
+class ReturnOrderAdmin(SoftDeleteParentAdmin):
+    list_display = (
+        "public_id",
+        "order",
+        "status",
+        "return_date",
+        "created_by",
+        "verified_by",
+        "verified_at",
+        "rejected_by",
+        "created_at",
+    )
+    search_fields = (
+        "public_id",
+        "order__public_id",
+        "order__client__company_name",
+        "created_by__name",
+        "verified_by__name",
+        "rejected_by__name",
+    )
+    list_filter = ("status",)
+    autocomplete_fields = ("order", "status")
+    list_select_related = (
+        "order",
+        "order__client",
+        "status",
+        "created_by",
+        "verified_by",
+        "rejected_by",
+    )
+    inlines = (ReturnOrderItemInline,)
+
+    def has_add_permission(self, request):
+        return False
+
+    def get_readonly_fields(self, request, obj=None):
+        return (
+            *super().get_readonly_fields(request, obj),
+            "status",
+            "include_in_other_raw_materials",
+            "verified_by",
+            "verified_at",
+            "rejected_by",
+            "rejected_at",
+        )
 
 
 # -- Stock ---------------------------------------------------------------------

@@ -51,6 +51,7 @@ from aggregator.ReturnOrderOperations import (
     accept_return_order,
     create_return_order,
     reject_return_order,
+    return_order_list_payload,
     return_order_payload,
     return_order_recipe_options,
     revert_accept_return_order,
@@ -708,10 +709,20 @@ class ReturnOrderOperationsTest(ReturnWorldTestCase):
         self.assertEqual(payload["total_amount"], "125.00")
         self.assertEqual(payload["order"]["public_id"], order.public_id)
         self.assertEqual(payload["inward_raw_materials"], [])
+        self.assertIsNone(payload["verified_by"])
+        self.assertIsNone(payload["verified_at"])
+        list_payload = return_order_list_payload(ret)
+        self.assertIsNone(list_payload["verified_by"])
+        self.assertIsNone(list_payload["verified_at"])
         self.accept(ret, recipes=[self.recipe_p])
         payload = return_order_payload(ret)
         self.assertEqual(len(payload["inward_raw_materials"]), 1)
         self.assertEqual(len(payload["inward_other_materials"]), 1)
+        self.assertEqual(payload["verified_by"]["id"], self.admin_user.pk)
+        self.assertIsNotNone(payload["verified_at"])
+        list_payload = return_order_list_payload(ret)
+        self.assertEqual(list_payload["verified_by"]["id"], self.admin_user.pk)
+        self.assertIsNotNone(list_payload["verified_at"])
         self.assertEqual(documented_keys_mismatches(ReturnOrderPayloadSerializer(), payload), [])
 
     def test_accepting_and_rejecting_notify_the_sales_person_who_raised_the_return(self):
