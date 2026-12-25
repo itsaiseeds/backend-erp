@@ -770,6 +770,7 @@ class AppStrings {
   static const String RETURN_ORDER_ORDER_STATUS = 'Order status';
   static const String COLUMN_RETURN_STATUS = 'Status';
   static const String COLUMN_RETURN_DATE = 'Return Date';
+  static const String COLUMN_RETURN_VERIFIED_DATE = 'Verified Date';
   static const String COLUMN_RETURN_KG = 'Weight';
   static const String COLUMN_RETURN_PACKETS = 'Packets';
   static const String COLUMN_RETURN_AMOUNT = 'Amount';
