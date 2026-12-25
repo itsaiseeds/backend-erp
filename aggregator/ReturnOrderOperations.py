@@ -766,6 +766,7 @@ def _list_fields(ret: ReturnOrder) -> dict:
         },
         "created_by": _user_ref(ret.created_by),
         "verified_by": _user_ref(ret.verified_by),
+        "verified_at": ret.verified_at.isoformat() if ret.verified_at else None,
         "rejected_by": _user_ref(ret.rejected_by),
         "items": [_item_payload(item) for item in ret.items.all()],
         "total_kg": str(ret.total_kg),
