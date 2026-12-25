@@ -174,6 +174,9 @@ class ReturnOrderListItemSerializer(serializers.Serializer):
     verified_by = ReturnUserRefSerializer(
         allow_null=True, help_text="Sales admin who accepted it; null unless ACCEPTED."
     )
+    verified_at = serializers.DateTimeField(
+        allow_null=True, help_text="When the return was accepted; null unless ACCEPTED."
+    )
     rejected_by = ReturnUserRefSerializer(
         allow_null=True, help_text="Sales admin who rejected it; null unless REJECTED."
     )
@@ -188,7 +191,6 @@ class ReturnOrderPayloadSerializer(ReturnOrderListItemSerializer):
     include_in_other_raw_materials = serializers.BooleanField(
         allow_null=True, help_text="Set on accept: whether packing material was booked too."
     )
-    verified_at = serializers.DateTimeField(allow_null=True)
     rejected_at = serializers.DateTimeField(allow_null=True)
     inward_raw_materials = serializers.ListField(
         child=serializers.CharField(),
