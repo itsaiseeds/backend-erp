@@ -26,6 +26,7 @@ class ReturnOrdersTable extends StatefulWidget {
   static const String COLUMN_ORDER = 'order';
   static const String COLUMN_STATUS = 'status';
   static const String COLUMN_RETURN_DATE = 'return_date';
+  static const String COLUMN_VERIFIED_DATE = 'verified_date';
   static const String COLUMN_RAISED_BY = 'raised_by';
   static const String COLUMN_ACTIONS = 'return_actions';
 
@@ -118,6 +119,12 @@ class ReturnOrdersTableState extends State<ReturnOrdersTable> {
     AppDataColumn(
       id: ReturnOrdersTable.COLUMN_RETURN_DATE,
       label: AppStrings.COLUMN_RETURN_DATE,
+      width: AppSizes.tableColumnWidthCompact,
+      isCenter: true,
+    ),
+    AppDataColumn(
+      id: ReturnOrdersTable.COLUMN_VERIFIED_DATE,
+      label: AppStrings.COLUMN_RETURN_VERIFIED_DATE,
       width: AppSizes.tableColumnWidthCompact,
       isCenter: true,
     ),
@@ -249,6 +256,8 @@ class ReturnOrdersTableState extends State<ReturnOrdersTable> {
         );
       case ReturnOrdersTable.COLUMN_RETURN_DATE:
         return _textCell(DateFormatter.label(_iso(returnOrder.returnDate)));
+      case ReturnOrdersTable.COLUMN_VERIFIED_DATE:
+        return _textCell(DateFormatter.label(_iso(returnOrder.verifiedAt)));
       case ReturnOrdersTable.COLUMN_RAISED_BY:
         return _textCell(returnOrder.createdByName);
       case ReturnOrdersTable.COLUMN_ACTIONS:
