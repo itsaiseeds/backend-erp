@@ -12,7 +12,10 @@ sortable through ``AdminPaginatedDateRangeListView``:
   entry lists every client with a return.
 * ``?product=<id1,id2,...>`` -- returns with a line of those products.
 * ``?order=<ORD-...,...>`` -- returns against those orders, by order public id.
-* ``?sort=<-?name,...>`` over ``created_at`` / ``value``; default newest first.
+* ``?verified_at_after=`` / ``?verified_at_before=`` -- accepted returns within
+  the inclusive verification timestamp range.
+* ``?sort=<-?name,...>`` over ``created_at`` / ``verified_at`` / ``value``;
+  default newest first.
 
 ``value`` sorts on the return's total (price per packet x packets, summed). It is
 a per-return subquery rather than an aggregate over the item join on purpose:
@@ -49,6 +52,7 @@ from api.return_order_serializers import ReturnOrderListItemSerializer
 from common.views.paginated_date_range import (
     FilterCatalogueEntrySerializer,
     QuerysetFilter,
+    RangeFilter,
     SortCatalogueEntrySerializer,
     SortOption,
     list_query_parameters,
@@ -187,12 +191,22 @@ _QUERYSET_FILTERS = (
         parse=parse_str,
         description="Public id(s) of the order the return is against.",
     ),
+    RangeFilter(
+        "verified_at",
+        label="Verified At",
+        description="When the return was accepted; inclusive timestamp bounds.",
+    ),
 )
 _SORT_OPTIONS = (
     SortOption(
         "created_at",
         label="Created",
         description="When the return was raised (default: newest first).",
+    ),
+    SortOption(
+        "verified_at",
+        label="Verified At",
+        description="When the return was accepted.",
     ),
     SortOption(
         "value",
@@ -204,7 +218,7 @@ _SORT_OPTIONS = (
 
 
 class GetReturnOrdersView(AdminPaginatedDateRangeListView):
-    """List every return: filter by status / sales person / client / product / order."""
+    """List returns with lifecycle, identity, product, order and verification filters."""
 
     enforce_date_range_filters = False
     default_sort = "-created_at"
@@ -214,7 +228,8 @@ class GetReturnOrdersView(AdminPaginatedDateRangeListView):
     @extend_schema(
         operation_id="sales_admin_get_return_orders_list",
         summary=(
-            "List returns (filter by status / sales person / client / product / order, sortable)"
+            "List returns (filter by status / sales person / client / product / "
+            "order / verification time, sortable)"
         ),
         parameters=list_query_parameters(
             queryset_filters=_QUERYSET_FILTERS,
